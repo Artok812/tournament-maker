@@ -1,0 +1,761 @@
+/* ==========================================================================
+   INDIVIDUAL DRAGGABLE PARTICIPANT NODES & CHAMPION STAGE
+   ========================================================================== */
+
+.participant-node {
+  width: var(--node-width);
+  height: var(--node-height);
+  background: linear-gradient(155deg, rgba(23, 31, 52, 0.9) 0%, rgba(13, 17, 30, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 9px 7px;
+  cursor: grab;
+  position: absolute;
+  transition: left 0.35s cubic-bezier(0.16, 1, 0.3, 1), top 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.node-main-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 22px;
+  gap: 3px;
+}
+
+.node-controls-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.participant-node:hover {
+  border-color: var(--border-glass-bright);
+  background: var(--bg-node-hover);
+  box-shadow: var(--shadow-md);
+}
+
+/* Dragging State */
+.participant-node.is-dragging {
+  cursor: grabbing !important;
+  z-index: 1000 !important;
+  background: var(--bg-node-dragging) !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: var(--shadow-lg), 0 0 25px var(--accent-cyan-glow) !important;
+  transform: scale(1.05) rotate(1.2deg);
+  opacity: 0.95;
+  transition: none !important;
+}
+
+/* Elevate Node when Dropdown is Open so it renders above all sibling nodes */
+.participant-node.has-dropdown-open,
+.participant-node:has(.node-dropdown-menu:not(.hidden)) {
+  z-index: 500 !important;
+}
+
+/* Magnetic Snap Target Aura */
+.participant-node.magnetic-snap-target {
+  border-color: var(--accent-cyan) !important;
+  background: rgba(0, 240, 255, 0.12) !important;
+  box-shadow: 0 0 20px var(--accent-cyan-glow) !important;
+  animation: magnetPulse 1.2s infinite ease-in-out;
+}
+
+@keyframes magnetPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(0, 240, 255, 0.4); }
+  50% { box-shadow: 0 0 24px rgba(0, 240, 255, 0.85); }
+}
+
+/* Validation Rejection Shake Animation */
+.participant-node.is-invalid-shake,
+.champion-node-box.is-invalid-shake {
+  border-color: var(--accent-rose) !important;
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.7) !important;
+  animation: shakeHoriz 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shakeHoriz {
+  10%, 90% { transform: translate3d(-3px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+/* Node Internal Elements */
+.node-drag-handle {
+  color: var(--text-muted);
+  cursor: grab;
+  font-size: 13px;
+  line-height: 1;
+  padding-right: 2px;
+  opacity: 0.45;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.node-drag-handle:hover {
+  opacity: 1;
+  color: var(--accent-cyan);
+}
+
+.node-seed-pill {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1.5px 4.5px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  margin-right: 2px;
+  min-width: 17px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+  line-height: 1.2;
+}
+
+.node-seed-pill:hover {
+  background: rgba(0, 240, 255, 0.18);
+  border-color: rgba(0, 240, 255, 0.4);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+  transform: scale(1.05);
+}
+
+.theme-light .node-seed-pill:hover {
+  background: #e0f2fe;
+  color: #0284c7;
+  border-color: #0284c7;
+}
+
+/* BYE Participant Number in 2nd Round (Yellow) */
+.node-seed-pill.is-bye-seed {
+  background: rgba(234, 179, 8, 0.22);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+  text-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
+}
+
+/* Cross button on Round 1 nodes to remove participant */
+.node-remove-btn {
+  width: 21px;
+  height: 21px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: all 0.15s ease;
+  margin-left: 0;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.node-remove-btn:hover {
+  opacity: 1;
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #f43f5e;
+  transform: scale(1.05);
+}
+
+.node-input-wrapper {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.node-name-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+  padding-right: 18px;
+}
+
+.node-name-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.node-dropdown-toggle-btn {
+  position: absolute;
+  right: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 10px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.node-dropdown-toggle-btn:hover {
+  color: var(--accent-cyan);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Node Dropdown Menu */
+.node-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  min-width: 175px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-glass-bright);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.node-dropdown-header {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.node-dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.node-dropdown-option:hover {
+  background: rgba(0, 240, 255, 0.15);
+  color: var(--accent-cyan);
+}
+
+.node-dropdown-option.is-current {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-cyan);
+}
+
+.dropdown-opt-tag {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(0, 240, 255, 0.15);
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+/* Score Input */
+.node-score-input {
+  width: 25px;
+  height: 20px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  cursor: text;
+  margin-right: auto;
+  padding: 0;
+  transition: all 0.15s ease;
+  -moz-appearance: textfield;
+}
+
+.node-score-input::-webkit-outer-spin-button,
+.node-score-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.node-score-input:hover {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.node-score-input:focus {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 240, 255, 0.08);
+  box-shadow: 0 0 8px var(--accent-cyan-glow);
+  color: #fff;
+}
+
+/* Winner Dot (Circle indicator on the right) */
+.winner-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.winner-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+  transition: all 0.18s ease;
+  box-sizing: border-box;
+}
+
+.winner-dot:hover {
+  background: rgba(0, 240, 255, 0.08);
+  border-color: rgba(0, 240, 255, 0.2);
+}
+
+.winner-dot:hover::after {
+  border-color: var(--accent-cyan);
+  transform: scale(1.15);
+  box-shadow: 0 0 6px var(--accent-cyan-glow);
+}
+
+.winner-dot.active {
+  background: rgba(0, 240, 255, 0.15);
+  border-color: rgba(0, 240, 255, 0.35);
+}
+
+.winner-dot.active::after {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan-glow);
+}
+
+/* Winner State for Node Card */
+.participant-node.is-winner {
+  border-color: rgba(0, 240, 255, 0.65);
+  background: linear-gradient(90deg, rgba(20, 26, 46, 0.95), rgba(0, 240, 255, 0.08));
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
+}
+
+.participant-node.is-winner .node-name-input {
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+}
+
+.participant-node.is-winner .node-seed-pill.is-winner-seed {
+  background: var(--accent-cyan);
+  color: #030712;
+  font-weight: 800;
+  box-shadow: 0 0 8px var(--accent-cyan-glow);
+}
+
+.participant-node.is-winner .node-score-input {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+/* BYE Node Styling */
+.participant-node.is-bye-node {
+  border-style: dashed;
+  opacity: 0.65;
+}
+
+/* Champion Stage Box */
+.champion-node-box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 24px;
+  min-width: 200px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(20, 26, 46, 0.95) 100%);
+  border: 2px solid var(--accent-gold);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 35px var(--accent-gold-glow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 10;
+  transition: left 0.35s cubic-bezier(0.16, 1, 0.3, 1), top 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  animation: championGlow 3s infinite ease-in-out;
+}
+
+@keyframes championGlow {
+  0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.35); }
+  50% { box-shadow: 0 0 45px rgba(245, 158, 11, 0.65); }
+}
+
+.champ-trophy {
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.7));
+  margin-bottom: 4px;
+}
+
+.champ-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+}
+
+.champ-title-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  margin-top: 4px;
+}
+
+.champ-title-input {
+  width: 170px;
+  max-width: 100%;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+  border-radius: 6px;
+  padding: 5px 8px;
+  margin-top: 5px;
+  outline: none;
+  cursor: text;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.champ-title-input:hover {
+  background: rgba(0, 0, 0, 0.55);
+  border-color: var(--accent-gold);
+  border-style: solid;
+}
+
+.champ-title-input:focus {
+  background: rgba(10, 14, 27, 0.9);
+  border: 1px solid var(--accent-gold);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+.champ-title-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   NODE MATCHUP NOTES & SUBTLE RESIZE TOOLBOX
+   ========================================================================== */
+
+/* Note Trigger Button on Node Card */
+.node-note-btn {
+  width: 21px;
+  height: 21px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease;
+  margin-right: 0;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.node-note-btn:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: scale(1.05);
+}
+
+.node-note-btn.has-note {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.25);
+}
+
+.node-note-btn.has-note:hover {
+  color: #fef08a;
+  background: rgba(251, 191, 36, 0.22);
+}
+
+/* Indicator dot for active note */
+.note-indicator-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 4px #fbbf24;
+}
+
+/* Floating Note Container (Subtle Glass Card with Rounded Corners) */
+.node-floating-note {
+  position: absolute;
+  z-index: 650;
+  min-width: 190px;
+  min-height: 120px;
+  background: rgba(18, 24, 38, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  user-select: none;
+  animation: notePopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@keyframes notePopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.node-floating-note.hidden {
+  display: none !important;
+}
+
+.node-floating-note.is-resizing,
+.node-floating-note.is-moving {
+  transition: none !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Hover Preview vs Pinned State */
+.node-floating-note.is-hover-preview {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.node-floating-note.is-pinned {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Seamless Corner & Edge Resize Grab Zones (Invisible, no clutter) */
+.note-resize-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  z-index: 25;
+}
+
+.note-resize-handle.corner-nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.note-resize-handle.corner-ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.note-resize-handle.corner-sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.note-resize-handle.corner-se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
+/* Edge Grab Strips */
+.note-resize-edge {
+  position: absolute;
+  z-index: 20;
+}
+
+.note-resize-edge.edge-n {
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.note-resize-edge.edge-s {
+  bottom: 0;
+  left: 14px;
+  right: 14px;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.note-resize-edge.edge-w {
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.note-resize-edge.edge-e {
+  right: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+/* Invisible Top Bar for Reposition Dragging */
+.note-top-drag-bar {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 12px;
+  cursor: grab;
+  z-index: 15;
+}
+
+.note-top-drag-bar:active {
+  cursor: grabbing;
+}
+
+/* Note Body & Textarea */
+.note-body {
+  flex: 1;
+  display: flex;
+  padding: 12px 14px 44px 14px; /* Space for floating save pill */
+  min-height: 70px;
+}
+
+.note-textarea {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 2px;
+  outline: none;
+  resize: none;
+  cursor: text;
+  user-select: text;
+}
+
+.note-textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.55;
+  font-size: 11.5px;
+}
+
+/* Floating Save Button at Bottom-Right */
+.note-floating-save-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: all 0.18s ease;
+}
+
+.note-floating-save-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.note-floating-save-btn.is-saved {
+  background: rgba(16, 185, 129, 0.9) !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4) !important;
+}
+
+/* Global Body Cursor Overrides During Resize Drag */
+body.resizing-nw, body.resizing-se { cursor: nwse-resize !important; }
+body.resizing-ne, body.resizing-sw { cursor: nesw-resize !important; }
+body.resizing-n, body.resizing-s { cursor: ns-resize !important; }
+body.resizing-w, body.resizing-e { cursor: ew-resize !important; }
+
+/* Duplicate participant name error animation */
+.node-name-input.is-duplicate-name-error {
+  color: #ef4444 !important;
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.6) !important;
+}
+

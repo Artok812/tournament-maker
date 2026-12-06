@@ -1,0 +1,154 @@
+/* ==========================================================================
+   VIEWPORT WORKSPACE & CANVAS TRANSFORM LAYERS
+   ========================================================================== */
+
+.viewport-workspace {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  /* Blueprint dots grid */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
+  background-size: 28px 28px;
+}
+
+.theme-light .viewport-workspace {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1.2px, transparent 1.2px);
+}
+
+.viewport-workspace:active {
+  cursor: grabbing;
+}
+
+.canvas-transform-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  min-width: 100%;
+  min-height: 100%;
+  pointer-events: none; /* children enable pointer-events */
+}
+
+/* SVG Connector Edges Layer */
+.edges-svg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.connector-edge-group {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.connector-edge-hitbox {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 22px;
+  stroke-linecap: round;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.connector-edge-path {
+  fill: none;
+  stroke: var(--edge-color);
+  stroke-width: 2.8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+  cursor: pointer;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+}
+
+.connector-edge-group:hover .connector-edge-path,
+.connector-edge-path:hover {
+  stroke: #38bdf8 !important;
+  stroke-width: 4.2px !important;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.8)) !important;
+}
+
+/* Glowing Blue Active / Advancing Edge */
+.connector-edge-path.edge-blue {
+  stroke: #00f0ff !important;
+  stroke-width: 3.8px !important;
+  filter: drop-shadow(0 0 8px #00f0ff) drop-shadow(0 0 18px rgba(0, 240, 255, 0.7)) !important;
+  animation: edgeGlowPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes edgeGlowPulse {
+  0%, 100% { filter: drop-shadow(0 0 6px #00f0ff) drop-shadow(0 0 14px rgba(0, 240, 255, 0.5)); }
+  50% { filter: drop-shadow(0 0 12px #00f0ff) drop-shadow(0 0 24px rgba(0, 240, 255, 0.95)); }
+}
+
+/* Nodes Layer */
+.nodes-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+/* Match Magnetic Pairing Group */
+.match-pair-group {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pair-gap);
+  width: var(--node-width);
+}
+
+/* Bracket Connecting Bracket Behind Pairs */
+.match-pair-bracket-line {
+  position: absolute;
+  right: -14px;
+  top: calc(var(--node-height) / 2);
+  bottom: calc(var(--node-height) / 2);
+  width: 14px;
+  border-right: 2px solid var(--edge-color);
+  border-top: 2px solid var(--edge-color);
+  border-bottom: 2px solid var(--edge-color);
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  pointer-events: none;
+  transition: var(--transition-smooth);
+}
+
+.match-pair-group.has-advanced .match-pair-bracket-line {
+  border-color: var(--accent-cyan);
+  filter: drop-shadow(0 0 6px var(--accent-cyan-glow));
+}
+
+/* Confetti Canvas */
+.confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 99;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+}
